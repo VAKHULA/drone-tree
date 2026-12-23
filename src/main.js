@@ -9,7 +9,7 @@ import { loadDrones } from './drones.js';
 const { clamp, radToDeg } = THREE.MathUtils;
 
 const BACKGROUND = '#010204';
-const BLOOM = { strength: 0.45, radius: 0.85, threshold: 0.15 };
+const BLOOM = { strength: 0.3, radius: 0.85, threshold: 0.15 };
 const MAX_PIXEL_RATIO = 1.75;
 const MIN_FOV = 22, MAX_FOV = 80;
 const LENS_FIT = 0.3;   // tangent of the half-width that must stay in frame on narrow screens

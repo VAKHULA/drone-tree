@@ -1,7 +1,7 @@
 /* The drones: one THREE.Points object whose lights are animated entirely on the GPU. */
 import * as THREE from 'three';
 
-const LINE_SIZE = 2.04;   // glow size of a drone on the roots, trunk or branches, metres
+const LINE_SIZE = 5;      // glow size of a drone on the roots, trunk or branches, metres
 const CROWN_SIZE = 5;     // glow size of a crown drone, metres
 
 const vertexShader = /* glsl */`
