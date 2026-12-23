@@ -1,13 +1,16 @@
 {
-  "name": "github-pages-starter",
+  "name": "tree",
+  "description": "A tree of drones in Three.js: a swirl of roots, a twisted trunk and a rainbow crown",
   "private": true,
   "engines": {
     "node": ">=26"
   },
   "scripts": {
-    "dev": "five-server"
+    "dev": "five-server",
+    "build:tree": "node scripts/build-tree.mjs"
   },
   "devDependencies": {
-    "five-server": "^0.4.5"
+    "five-server": "^0.4.5",
+    "three": "^0.170.0"
   }
 }
