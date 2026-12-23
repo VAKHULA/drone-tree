@@ -55,12 +55,24 @@ body { margin: 0; background: var(--night); color: var(--text); font-family: -ap
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   text-align: center; font-size: 15px; line-height: 1.5;
 }
+.links {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  display: flex; font-size: 12px;
+}
+.links a { padding: 6px; color: var(--text); opacity: 0.6; text-decoration: none; }
+.links a:hover, .links a:focus-visible { opacity: 1; text-decoration: underline; }
 </style>
 </head>
 <body>
 
 <div id="scene" role="img" aria-label="A tree of drones: light runs up from the roots, then the crown blooms into rainbow lights and fades out"></div>
 <p class="fallback" id="fallback" hidden></p>
+<nav class="links" aria-label="About the project">
+  <a href="https://www.youtube.com/shorts/_TXD1Lwf-rQ" target="_blank" rel="noopener">Inspiration</a>
+  <a href="https://github.com/VAKHULA/tree" target="_blank" rel="noopener">GitHub</a>
+</nav>
 
 </body>
 </html>
