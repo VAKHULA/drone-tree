@@ -14,6 +14,30 @@
 <meta property="og:image" content="https://vakhula.github.io/tree/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23010204'/><path d='M16 19v8m0 0-5 2m5-2 5 2' fill='none' stroke='%23e4edf5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/><circle cx='12' cy='6' r='2' fill='%23ffb020'/><circle cx='16' cy='5' r='2' fill='%23ffd23f'/><circle cx='20' cy='6' r='2' fill='%23b6e84a'/><circle cx='7.5' cy='10.5' r='2' fill='%23ff7a2f'/><circle cx='12' cy='10' r='2' fill='%23ffd23f'/><circle cx='16' cy='10' r='2' fill='%237ee36b'/><circle cx='20' cy='10' r='2' fill='%234fe0a0'/><circle cx='24.5' cy='10.5' r='2' fill='%238be04a'/><circle cx='7.5' cy='15' r='2' fill='%23ff5a7a'/><circle cx='12' cy='15' r='2' fill='%233fd8e0'/><circle cx='16' cy='15' r='2' fill='%234fa8ff'/><circle cx='20' cy='15' r='2' fill='%23a070ff'/><circle cx='24.5' cy='15' r='2' fill='%23ff6ad5'/></svg>">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<!-- Fetch everything at once instead of discovering it import by import -->
+<link rel="preload" href="tree.bin" as="fetch" crossorigin>
+<link rel="modulepreload" href="src/drones.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js">
+<script type="module" src="src/main.js"></script>
 <style>
 /* One dark look by design: the page is a night sky in every theme. */
 :root {
@@ -36,223 +60,7 @@ body { margin: 0; background: var(--night); color: var(--text); font-family: -ap
 <body>
 
 <div id="scene" role="img" aria-label="A tree of drones: light runs up from the roots, then the crown blooms into rainbow lights and fades out"></div>
-<p class="fallback" id="fallback" hidden>This browser can’t run WebGL, so the scene won’t show. Open the page in Chrome, Safari or Firefox.</p>
+<p class="fallback" id="fallback" hidden></p>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  }
-}
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-
-const LOOK = {
-  lineSize: 2.04,      // glow size of a drone on the roots, trunk or branches, metres
-  crownSize: 5,        // glow size of a crown drone, metres
-  bloom: { strength: 0.45, radius: 0.85, threshold: 0.15 },
-  background: '#010204',
-};
-const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
-
-function fail(message) {
-  const note = document.getElementById('fallback');
-  if (message) note.textContent = message;
-  note.hidden = false;
-}
-
-/* The tree is baked by scripts/build-tree.mjs into tree.bin: a header, then per drone its position, colour,
-   timing (light on, light off, brightness) and twinkle (rate, phase), one block each. Line drones come first. */
-const response = await fetch('tree.bin').catch(() => null);
-if (!response?.ok) {
-  fail('Could not load tree.bin. Start the dev server with yarn dev and open the page through it.');
-  throw new Error('tree.bin did not load');
-}
-const data = new Float32Array(await response.arrayBuffer());
-const [count, lineCount, treeComplete, showLength] = data;
-let offset = 4;
-function block(itemSize) {
-  const values = data.subarray(offset, offset + count * itemSize);
-  offset += count * itemSize;
-  return new THREE.BufferAttribute(values, itemSize);
-}
-const geometry = new THREE.BufferGeometry();
-geometry.setAttribute('position', block(3));
-geometry.setAttribute('color', block(3));
-geometry.setAttribute('timing', block(3));
-geometry.setAttribute('twinkle', block(2));
-
-/* ---------- renderer, camera ---------- */
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-} catch (err) {
-  fail();
-  throw err;
-}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.getElementById('scene').appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(LOOK.background);
-
-/* A long lens from far away and a little above, so the dome keeps its shape; LENS_FIT is the tangent of the half-width
-   that must stay in frame on narrow screens. */
-const LENS_FIT = 0.3, MIN_FOV = 22;
-const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 2, 15000);
-camera.position.set(0, 428, 1116);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 150, 0);
-controls.enableDamping = true;
-controls.dampingFactor = 0.06;
-controls.minDistance = 60;
-controls.maxDistance = 2600;
-controls.maxPolarAngle = Math.PI;
-controls.update();
-
-/* ---------- drones: every light is animated on the GPU, so a frame only updates two uniforms ---------- */
-const material = new THREE.ShaderMaterial({
-  uniforms: {
-    uTime: { value: 0 },
-    uSparkle: { value: 0 },
-    uLineCount: { value: lineCount },
-    uLineSize: { value: LOOK.lineSize },
-    uCrownSize: { value: LOOK.crownSize },
-    uScale: { value: 1 },
-    uPR: { value: 1 },
-  },
-  vertexShader: /* glsl */`
-    attribute vec3 color;
-    attribute vec3 timing;    // light on, light off, brightness
-    attribute vec2 twinkle;   // twinkles per second, phase
-    uniform float uTime;
-    uniform float uSparkle;   // 0..1, strength of the twinkles
-    uniform int uLineCount;   // drones before this index hang on the lines, the rest in the crown
-    uniform float uLineSize;
-    uniform float uCrownSize;
-    uniform float uScale;     // pixels per metre at a distance of one metre
-    uniform float uPR;
-    varying vec3 vColor;
-    varying float vAlpha;
-    varying float vCrown;
-
-    const float FADE_IN = 0.18;
-    const float FADE_OUT = 0.6;
-    const float FOG_FAR = 9000.0;
-    const float MIN_PX = 1.7;
-    const float MAX_PX = 48.0;
-    const float PI = 3.141592653589793;
-
-    void hide() {
-      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-      gl_PointSize = 0.0;
-      vColor = vec3(0.0);
-      vAlpha = 0.0;
-      vCrown = 0.0;
-    }
-
-    void main() {
-      float since = uTime - timing.x;
-      float after = uTime - timing.y;
-      if (since < 0.0 || after >= FADE_OUT) { hide(); return; }
-
-      // fade in with a short flash, fade out at the end; line drones flash harder
-      bool crown = gl_VertexID >= uLineCount;
-      float a = timing.z * min(1.0, since / FADE_IN) * (1.0 + (crown ? 1.0 : 1.6) * exp(-since / 0.3));
-      if (after > 0.0) a *= 1.0 - after / FADE_OUT;
-
-      vec3 col = color;
-      float f = fract(uTime * twinkle.x + twinkle.y);
-      if (crown && uSparkle > 0.0 && f < 0.04) {
-        float k = sin(f / 0.04 * PI) * uSparkle;
-        a *= 1.0 + 1.6 * k;
-        col += (1.0 - col) * 0.7 * k;
-      }
-
-      vec4 mv = modelViewMatrix * vec4(position, 1.0);
-      float dist = max(-mv.z, 1.0);
-      a *= exp(-pow(dist / FOG_FAR, 2.0));
-      if (a < 0.004) { hide(); return; }
-      float px = (crown ? uCrownSize : uLineSize) * uScale / dist;
-      a *= clamp(px / MIN_PX, 0.4, 1.0);   // points clamped up to the minimum size get dimmer instead
-      gl_PointSize = clamp(px, MIN_PX, MAX_PX) * uPR;
-      gl_Position = projectionMatrix * mv;
-      vColor = col;
-      vAlpha = a;
-      vCrown = crown ? 1.0 : 0.0;
-    }`,
-  fragmentShader: /* glsl */`
-    varying vec3 vColor;
-    varying float vAlpha;
-    varying float vCrown;
-    void main() {
-      vec2 c = gl_PointCoord * 2.0 - 1.0;
-      float r2 = dot(c, c);
-      if (r2 > 1.0) discard;
-      vec3 col;
-      if (vCrown > 0.5) {
-        // crown drone: a small near-white core inside a soft coloured glow
-        float core = exp(-r2 * 30.0);
-        col = vColor * 0.12 * exp(-r2 * 7.0) + mix(vColor, vec3(1.0), 0.3) * core;
-      } else {
-        // line drone: a crisp white bead
-        float r = sqrt(r2);
-        col = vColor * ((1.0 - smoothstep(0.08, 0.55, r)) + 0.12 * exp(-r2 * 4.0));
-      }
-      gl_FragColor = vec4(col * vAlpha, 1.0);
-    }`,
-  transparent: true,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-});
-scene.add(new THREE.Points(geometry, material));
-
-/* ---------- glow, resizing ---------- */
-const composer = new EffectComposer(renderer);
-composer.setPixelRatio(renderer.getPixelRatio());
-composer.addPass(new RenderPass(scene, camera));
-const { strength, radius, threshold } = LOOK.bloom;
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), strength, radius, threshold));
-composer.addPass(new OutputPass());
-
-function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
-  camera.aspect = w / h;
-  camera.fov = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(LENS_FIT / camera.aspect)), MIN_FOV, 80);
-  camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
-  composer.setSize(w, h);
-  material.uniforms.uScale.value = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
-  material.uniforms.uPR.value = renderer.getPixelRatio();
-}
-window.addEventListener('resize', resize);
-resize();
-
-/* ---------- playback: the show loops on its own. For stills: ?t=seconds and ?still ---------- */
-const params = new URLSearchParams(window.location.search);
-let showTime = 0, playing = true;
-if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { showTime = treeComplete + 3; playing = false; }
-if (params.has('t')) showTime = clamp(parseFloat(params.get('t')) || 0, 0, showLength);
-if (params.has('still')) playing = false;
-
-const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.1);
-  if (playing) showTime = (showTime + dt) % showLength;
-  material.uniforms.uTime.value = showTime;
-  material.uniforms.uSparkle.value = smooth(treeComplete - 1, treeComplete + 2, showTime);   // twinkles once the tree stands
-  controls.update();
-  composer.render();
-});
-</script>
 </body>
 </html>

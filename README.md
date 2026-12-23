@@ -13,9 +13,12 @@ Plain HTML with no build step for the site: Three.js loads from a CDN, and the d
 ![The finished tree: a white trunk and swirling roots under a rainbow crown](preview.jpg)
 
 ```
-index.html               the page: loads tree.bin and animates the drones on the GPU
+index.html               the page
+src/main.js              camera, glow and playback
+src/drones.js            loads tree.bin and animates the drones on the GPU (shaders)
 tree.bin                 the baked tree: where every drone hangs, its colour and when it lights
 scripts/build-tree.mjs   builds tree.bin
+scripts/tree/            its parts: settings, skeleton, crown, colours
 preview.jpg              picture for this README and for link previews
 404.html                 "page not found" page
 package.json             dev server (five-server) and the tree build
@@ -41,7 +44,7 @@ package.json             dev server (five-server) and the tree build
 - **Crown.** The other ~13,400 drones fill a flattened dome. Some hug its upper edge, some sit in clumps, and the rest fill the inside, sparser low down so the branches show through. The colours come in patches of a rainbow map, warm at the top and the sides, green in the middle, and cyan, violet and pink lower down. A crown drone never lights before the branch next to it.
 - **Timeline.** The tree is complete at 8.5 s and twinkles for 14 s. Then the drones go dark one by one over 3.5 s, and after a 3 s pause the show starts again.
 
-The result is saved to `tree.bin` (685 KB). `index.html` loads it into a single `THREE.Points` object, and a shader works out the brightness of every drone, so each frame only passes in the current time. A bloom pass adds the glow.
+The result is saved to `tree.bin` (343 KB). `src/drones.js` loads it into a single `THREE.Points` object, and a shader works out the brightness of every drone, so each frame only passes in the current time. A bloom pass adds the glow.
 
 ## Dev server
 
@@ -67,12 +70,12 @@ It opens `http://localhost:5500` and reloads the page every time you save a file
 
 ## Change the tree
 
-The settings are at the top of `scripts/build-tree.mjs`:
+The settings are in `scripts/tree/settings.mjs`:
 
 - `TOTAL_DRONES`, `LINE_DRONES`: how many drones there are in all, and how many of them are on the lines
 - `STRANDS`, `LIMBS`: how many strands make up the trunk, and how many main branches there are
 - `TRUNK`, `CROWN`: the size and shape of the trunk and the crown, in metres
-- `GROW`, `SPEED`, `FADE_DURATION`: the timing of the show, in seconds and metres per second
+- `GROW`, `SPEED`, `TWINKLE_DURATION`, `FADE_DURATION`, `PAUSE_DURATION`: the timing of the show, in seconds and metres per second
 
 Then rebuild `tree.bin` and reload the page:
 
@@ -80,7 +83,7 @@ Then rebuild `tree.bin` and reload the page:
 yarn build:tree
 ```
 
-The glow, the drone sizes and the background are set in `LOOK` at the top of the script in `index.html`, and the camera in its `renderer, camera` section.
+The glow, the background and the camera are set in `src/main.js`, and the drone sizes at the top of `src/drones.js`.
 
 ## Publish
 
@@ -94,11 +97,12 @@ After that, publish every change with:
 git add -A && git commit -m "Describe the change" && git push
 ```
 
-If you changed `scripts/build-tree.mjs`, run `yarn build:tree` first, so the new `tree.bin` gets published with it.
+If you changed anything in `scripts`, run `yarn build:tree` first, so the new `tree.bin` gets published with it.
 
 ## Tips
 
-- **`tree.bin` format:** little-endian float32. A header of four numbers (drone count, line drone count, time the tree is complete, show length), then four blocks with a value for every drone: position (x, y, z in metres), colour (r, g, b, linear), timing (light on, light off, brightness) and twinkle (twinkles per second, phase). Line drones come first.
+- **`tree.bin` format:** little-endian. A float32 header of five numbers (drone count, line drone count, time the tree is complete, show length, position scale), then four int16 blocks with values for every drone, stored as fractions of 32767: position (x, y, z, times the position scale), colour (r, g, b, linear), timing (light on, light off, times the show length) and glow (brightness, twinkles per second, twinkle phase). Line drones come first.
 - **New preview picture:** open `?t=14&still` in a 1200 × 630 window, take a screenshot and save it as `preview.jpg`.
+- **Three.js version:** it is set in `index.html` (the import map and the `modulepreload` links) and in `package.json`. Change them together.
 - **Different repository name:** the link in `404.html` and the `og:` addresses in `index.html` point to `/tree/`. Replace them with the new name, or with `/` for a custom domain.
 - **Custom domain:** add a file named `CNAME` that contains the domain, for example `example.com`.
