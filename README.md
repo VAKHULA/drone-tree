@@ -10,7 +10,14 @@ Plain HTML with no build step for the site: Three.js loads from a CDN, and the d
 
 **Live:** https://vakhula.github.io/drone-tree/
 
-![The finished tree: a white trunk and swirling roots under a rainbow crown](preview.jpg)
+<p align="center">
+  <a href="https://vakhula.github.io/drone-tree/">
+    <picture>
+      <source srcset="tree.avif" type="image/avif">
+      <img src="tree.jpg" alt="Drone tree, a white trunk and swirling roots under a rainbow crown: open the live version" width="100%">
+    </picture>
+  </a>
+</p>
 
 ```
 index.html               the page
@@ -19,7 +26,8 @@ src/drones.js            loads tree.bin and animates the drones on the GPU (shad
 tree.bin                 the baked tree: where every drone hangs, its colour and when it lights
 scripts/build-tree.mjs   builds tree.bin
 scripts/tree/            its parts: settings, skeleton, crown, colours
-preview.jpg              picture for this README and for link previews
+tree.avif, tree.jpg      looped animation for this README and its still picture
+preview.jpg              picture for link previews
 404.html                 "page not found" page
 package.json             dev server (five-server) and the tree build
 .nvmrc                   Node.js version (26)
@@ -89,7 +97,7 @@ The glow, the background and the camera are set in `src/main.js`, and the drone 
 
 GitHub Pages publishes the `main` branch as it is. To set it up once: on GitHub, open Settings → Pages → *Deploy from a branch* → `main` → `/ (root)` → Save.
 
-The site goes live at `https://vakhula.github.io/tree/` in about a minute.
+The site goes live at `https://vakhula.github.io/drone-tree/` in about a minute.
 
 After that, publish every change with:
 
@@ -104,5 +112,5 @@ If you changed anything in `scripts`, run `yarn build:tree` first, so the new `t
 - **`tree.bin` format:** little-endian. A float32 header of five numbers (drone count, line drone count, time the tree is complete, show length, position scale), then four int16 blocks with values for every drone, stored as fractions of 32767: position (x, y, z, times the position scale), colour (r, g, b, linear), timing (light on, light off, times the show length) and glow (brightness, twinkles per second, twinkle phase). Line drones come first.
 - **New preview picture:** open `?t=14&still` in a 1200 × 630 window, take a screenshot and save it as `preview.jpg`.
 - **Three.js version:** it is set in `index.html` (the import map and the `modulepreload` links) and in `package.json`. Change them together.
-- **Different repository name:** the link in `404.html` and the `og:` addresses in `index.html` point to `/tree/`. Replace them with the new name, or with `/` for a custom domain.
+- **Different repository name:** the link in `404.html` and the `og:` addresses in `index.html` point to `/drone-tree/`. Replace them with the new name, or with `/` for a custom domain.
 - **Custom domain:** add a file named `CNAME` that contains the domain, for example `example.com`.
