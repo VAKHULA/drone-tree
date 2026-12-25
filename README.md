@@ -12,10 +12,7 @@ Plain HTML with no build step for the site: Three.js loads from a CDN, and the d
 
 <p align="center">
   <a href="https://vakhula.github.io/drone-tree/">
-    <picture>
-      <source srcset="tree.avif" type="image/avif">
-      <img src="tree.jpg" alt="Drone tree, a white trunk and swirling roots under a rainbow crown: open the live version" width="100%">
-    </picture>
+    <img src="tree.webp" alt="Drone tree, a white trunk and swirling roots under a rainbow crown: open the live version" width="100%">
   </a>
 </p>
 
@@ -26,7 +23,7 @@ src/drones.js            loads tree.bin and animates the drones on the GPU (shad
 tree.bin                 the baked tree: where every drone hangs, its colour and when it lights
 scripts/build-tree.mjs   builds tree.bin
 scripts/tree/            its parts: settings, skeleton, crown, colours
-tree.avif, tree.jpg      looped animation for this README and its still picture
+tree.webp                looped animation for this README
 preview.jpg              picture for link previews
 404.html                 "page not found" page
 package.json             dev server (five-server) and the tree build
