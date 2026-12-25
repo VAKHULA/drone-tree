@@ -8,7 +8,7 @@ Inspired by [this video](https://www.youtube.com/shorts/_TXD1Lwf-rQ).
 
 Plain HTML with no build step for the site: Three.js loads from a CDN, and the drones are baked in advance into `tree.bin`. Yarn is only used for the local dev server and for rebuilding the tree.
 
-**Live:** https://vakhula.github.io/tree/
+**Live:** https://vakhula.github.io/drone-tree/
 
 ![The finished tree: a white trunk and swirling roots under a rainbow crown](preview.jpg)
 
