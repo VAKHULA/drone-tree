@@ -12,10 +12,7 @@
 
 <p align="center">
   <a href="https://vakhula.github.io/drone-tree/">
-    <picture>
-      <source srcset="tree.avif" type="image/avif">
-      <img src="tree.jpg" alt="Дерево з дронів, білий стовбур і коріння-вир під веселковою кроною: відкрити живу версію" width="100%">
-    </picture>
+    <img src="tree.webp" alt="Дерево з дронів, білий стовбур і коріння-вир під веселковою кроною: відкрити живу версію" width="100%">
   </a>
 </p>
 
@@ -26,7 +23,7 @@ src/drones.js            читає tree.bin і анімує дрони на в�
 tree.bin                 готове дерево: де висить кожен дрон, його колір і коли він світиться
 scripts/build-tree.mjs   будує tree.bin
 scripts/tree/            його частини: налаштування, каркас, крона, кольори
-tree.avif, tree.jpg      зациклена анімація для цього README і її нерухомий кадр
+tree.webp                зациклена анімація для цього README
 preview.jpg              картинка для превʼю посилань
 404.html                 сторінка «не знайдено»
 package.json             dev-сервер (five-server) і збирання дерева
